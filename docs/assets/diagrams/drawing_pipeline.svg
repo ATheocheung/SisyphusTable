@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 190" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .b{fill:#eaf2fb;stroke:#2c6db3;stroke-width:1.5}
+      .t{text-anchor:middle;fill:#111;font-weight:bold}
+      .s{text-anchor:middle;fill:#555;font-size:12px}
+      .l{stroke:#333;stroke-width:1.5;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect x="10" y="40" width="170" height="100" rx="10" class="b"/>
+  <text x="95" y="68" class="t">1. Pattern</text>
+  <text x="95" y="90" class="s">next point in polar</text>
+  <text x="95" y="108" class="s">form: (theta, r)</text>
+  <text x="95" y="126" class="s">~2 mm per segment</text>
+
+  <rect x="205" y="40" width="170" height="100" rx="10" class="b"/>
+  <text x="290" y="68" class="t">2. CORDIC</text>
+  <text x="290" y="90" class="s">hardware unit:</text>
+  <text x="290" y="108" class="s">(theta, r) -&gt;</text>
+  <text x="290" y="126" class="s">(r cos, r sin)</text>
+
+  <rect x="400" y="40" width="170" height="100" rx="10" class="b"/>
+  <text x="485" y="68" class="t">3. MoveTo</text>
+  <text x="485" y="90" class="s">clamp to safe area</text>
+  <text x="485" y="108" class="s">mm -&gt; steps</text>
+  <text x="485" y="126" class="s">(40 steps/mm)</text>
+
+  <rect x="595" y="40" width="170" height="100" rx="10" class="b"/>
+  <text x="680" y="68" class="t">4. CoreXY</text>
+  <text x="680" y="90" class="s">A = dX + dY</text>
+  <text x="680" y="108" class="s">B = dX - dY</text>
+  <text x="680" y="126" class="s">set DIR pins</text>
+
+  <rect x="790" y="40" width="180" height="100" rx="10" class="b"/>
+  <text x="880" y="68" class="t">5. Bresenham</text>
+  <text x="880" y="90" class="s">STEP pulses, both motors</text>
+  <text x="880" y="108" class="s">finish together = straight</text>
+  <text x="880" y="126" class="s">limit switches checked</text>
+
+  <path d="M180,90 L203,90" class="l"/>
+  <path d="M375,90 L398,90" class="l"/>
+  <path d="M570,90 L593,90" class="l"/>
+  <path d="M765,90 L788,90" class="l"/>
+  <path d="M880,140 L880,170 L95,170 L95,142" class="l"/>
+  <text x="490" y="186" class="s">back to the FSM loop: check mode switch, button, speed knob -&gt; next segment</text>
+  <text x="490" y="24" class="s" font-weight="bold">One pass of the main loop in PATTERN mode</text>
+</svg>

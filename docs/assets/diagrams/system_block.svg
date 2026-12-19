@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#333;stroke-width:1.5;rx:8}
+      .pwr{fill:#fdecea;stroke:#c0392b;stroke-width:1.5}
+      .mcu{fill:#eaf2fb;stroke:#2c6db3;stroke-width:2}
+      .mech{fill:#eef7ee;stroke:#2e7d32;stroke-width:1.5}
+      .io{fill:#fff8e6;stroke:#b7791f;stroke-width:1.5}
+      .t{text-anchor:middle;fill:#111}
+      .s{text-anchor:middle;fill:#555;font-size:12px}
+      .l{stroke:#333;stroke-width:1.5;fill:none;marker-end:url(#a)}
+      .lp{stroke:#c0392b;stroke-width:2;fill:none;marker-end:url(#a)}
+      .h{font-weight:bold;font-size:13px;fill:#666}
+    </style>
+  </defs>
+
+  <text x="20" y="28" class="h">POWER</text>
+  <rect x="20" y="40" width="150" height="56" rx="8" class="pwr"/>
+  <text x="95" y="64" class="t">12 V / 5 A adapter</text>
+  <text x="95" y="82" class="s">center-positive</text>
+  <rect x="20" y="120" width="150" height="56" rx="8" class="pwr"/>
+  <text x="95" y="144" class="t">Panel jack + rocker</text>
+  <text x="95" y="162" class="s">rocker = e-stop</text>
+  <path d="M95,96 L95,118" class="lp"/>
+
+  <text x="250" y="28" class="h">CUSTOM PCB (rev 1)</text>
+  <rect x="240" y="40" width="460" height="300" rx="10" fill="#f7f9fc" stroke="#999" stroke-dasharray="6 4"/>
+  <rect x="260" y="60" width="160" height="56" rx="8" class="pwr"/>
+  <text x="340" y="84" class="t">Reverse-pol. FET</text>
+  <text x="340" y="102" class="s">+ 3V3 regulator</text>
+  <path d="M170,148 L215,148 L215,88 L258,88" class="lp"/>
+
+  <rect x="260" y="150" width="200" height="170" rx="10" class="mcu"/>
+  <text x="360" y="178" class="t" font-weight="bold">STM32G431RB</text>
+  <text x="360" y="200" class="s">Cortex-M4F @ 16 MHz (HSI)</text>
+  <text x="360" y="220" class="s">FSM + CoreXY motion</text>
+  <text x="360" y="240" class="s">CORDIC pattern engine</text>
+  <text x="360" y="260" class="s">ADC1 (pots), GPIO, DWT</text>
+  <text x="360" y="280" class="s">USART2 debug</text>
+  <path d="M340,116 L340,148" class="lp"/>
+
+  <rect x="510" y="150" width="170" height="70" rx="8" class="box"/>
+  <text x="595" y="178" class="t">TMC2209 (A)</text>
+  <text x="595" y="198" class="s">STEP/DIR, 1/8 step</text>
+  <rect x="510" y="240" width="170" height="70" rx="8" class="box"/>
+  <text x="595" y="268" class="t">TMC2209 (B)</text>
+  <text x="595" y="288" class="s">~0.5 A RMS, shared EN</text>
+  <path d="M460,185 L508,185" class="l"/>
+    <path d="M460,275 L508,275" class="l"/>
+  <path d="M420,88 L600,88 L600,148" class="lp"/>
+  <text x="560" y="80" class="s">12 V VM</text>
+
+  <text x="740" y="28" class="h">MECHANICAL</text>
+  <rect x="740" y="150" width="190" height="70" rx="8" class="mech"/>
+  <text x="835" y="178" class="t">NEMA17 motors A, B</text>
+  <text x="835" y="198" class="s">fixed in the corners</text>
+  <path d="M680,185 L738,185" class="l"/>
+  <path d="M680,275 L710,275 L710,200 L738,200" class="l"/>
+  <rect x="740" y="250" width="190" height="56" rx="8" class="mech"/>
+  <text x="835" y="274" class="t">CoreXY belts (GT2)</text>
+  <text x="835" y="292" class="s">2 belts at 45 / 57 mm</text>
+  <path d="M835,220 L835,248" class="l"/>
+  <rect x="740" y="330" width="190" height="56" rx="8" class="mech"/>
+  <text x="835" y="354" class="t">X carriage + magnet</text>
+  <text x="835" y="372" class="s">on 8 mm rods</text>
+  <path d="M835,306 L835,328" class="l"/>
+  <rect x="740" y="410" width="190" height="56" rx="8" class="mech"/>
+  <text x="835" y="434" class="t">Steel ball in sand</text>
+  <text x="835" y="452" class="s">430 x 430 mm sand area</text>
+  <path d="M835,386 L835,408" class="l"/>
+
+  <text x="20" y="378" class="h">USER INPUTS / SENSORS</text>
+  <rect x="20" y="390" width="170" height="50" rx="8" class="io"/>
+  <text x="105" y="420" class="t">Limit switches X, Y</text>
+  <rect x="20" y="450" width="170" height="50" rx="8" class="io"/>
+  <text x="105" y="480" class="t">Pots X, Y (ADC1)</text>
+  <rect x="210" y="390" width="170" height="50" rx="8" class="io"/>
+  <text x="295" y="420" class="t">Mode toggle (PA0)</text>
+  <rect x="210" y="450" width="170" height="50" rx="8" class="io"/>
+  <text x="295" y="480" class="t">Pattern button (PC7)</text>
+  <path d="M190,415 L200,415 L200,370 L300,370 L300,322" class="l"/>
+  <path d="M190,475 L200,475 L200,415" stroke="#333" stroke-width="1.5" fill="none"/>
+  <path d="M295,390 L295,370" stroke="#333" stroke-width="1.5" fill="none"/>
+  <path d="M380,475 L395,475 L395,415 L380,415" stroke="#333" stroke-width="1.5" fill="none"/>
+  <path d="M395,415 L395,370 L360,370 L360,322" class="l"/>
+
+  <text x="430" y="378" class="h">DEBUG</text>
+  <rect x="430" y="390" width="250" height="50" rx="8" class="io"/>
+  <text x="555" y="420" class="t">ST-Link (SWD) + USART2 terminal</text>
+  <path d="M430,415 L420,415 L420,322" class="l" marker-start="url(#a)"/>
+</svg>
