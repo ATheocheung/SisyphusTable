@@ -27,7 +27,7 @@
 #define HOME_STEP_US      1500u //microseconds
 
 #define HOME_BACKOFF_MM   3.0f    /* back off after the switch clicks       */
-#define X_CLEAR_MM        20.0f   /* move 20 mm off the switch (code-Y = physical X) before homing */.
+#define X_CLEAR_MM        20.0f   /* move 20 mm off the switch (code-Y = physical X) before homing */
 
 /* Direction calibration */
 #define SWAP_XY           0

@@ -26,6 +26,7 @@
 #include "pot.h"
 #include "motion.h"
 #include <stdio.h>
+#include <math.h>
 #include <string.h>
 #include <stdlib.h>
 
