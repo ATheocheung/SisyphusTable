@@ -16,7 +16,7 @@ Team: Aiden Theocheung, Ellie Hintzman, Parthiv Keshav
 | `firmware/SisyphusTableV1/Core/Src/main.c` | Application FSM, user inputs, status printout |
 | `firmware/SisyphusTableV1/Core/Src/motion.c` | CoreXY kinematics, Bresenham stepping, homing, CORDIC pattern engine |
 | `firmware/SisyphusTableV1/Core/Src/pot.c` | Potentiometer ADC driver |
-| `hardware/pcb/` | Schematic (PDF), board files, BOM |
+| `hardware/pcb/` | Rev 1 (as built): schematics `schematic_mcu.pdf`, `schematic_power.pdf`, `schematic_motor_drivers.pdf`; `pcb_layout.pdf`; Gerbers (zip); `BOM`; Fusion/EAGLE board files |
 | `hardware/cad/` | Mechanical CAD exports (STEP) |
 | `docs/` | Source of the GitHub Pages portfolio |
 

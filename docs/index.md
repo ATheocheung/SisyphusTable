@@ -147,24 +147,77 @@ The pattern button is debounced in software (50 ms) by polling, and the potentio
 
 ## Electronics and PCB
 
+<video src="assets/video/pcb_3d.mp4" controls muted loop width="640"></video>
+
+*Rev 1 board in Fusion: top side with the STM32 (center), the two TMC2209 driver footprints (red and dark rectangles) and the power section (bottom right), then the bottom side.*
+
+![Rev 1 board layout: red = top copper, blue = bottom copper](assets/img/pcb_layout.png)
+
+*Board layout (red = top copper, blue = bottom). Power enters at the top left (J1, F1, Q1); the 3V3 buck (U1) is at the top; the MCU (U5) sits on the right next to the SWD header (U4) and the input headers; the drivers (U2, U3) are bottom left.*
+
+**Schematics** (three sheets, one per team member; click to open the PDF):
+
+<table><tr>
+<td width="33%"><a href="https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/schematic_mcu.pdf"><img src="assets/img/sch_mcu.png" alt="MCU schematic"></a><br><em>1. STM32G431 MCU (Ellie)</em></td>
+<td width="33%"><a href="https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/schematic_power.pdf"><img src="assets/img/sch_power.png" alt="Power schematic"></a><br><em>2. Power supply (Aiden)</em></td>
+<td width="33%"><a href="https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/schematic_motor_drivers.pdf"><img src="assets/img/sch_drivers.png" alt="Motor driver schematic"></a><br><em>3. Motor drivers (Parthiv)</em></td>
+</tr></table>
+
+**Board:** 4-layer, 100 × 80 mm, 1.2 mm thick. Fab files (Gerbers, drill, BOM, pick-and-place) are in [`hardware/pcb/`](https://github.com/Atheocheung/SisyphusTable/tree/main/hardware/pcb).
+
+<details markdown="1">
+<summary><strong>PCB bill of materials</strong> (47 board-assembled parts, click to expand)</summary>
+
+| Qty | Value | Designator | Footprint | LCSC Part # |
+|---|---|---|---|---|
+| 4 | 0 | R10, R12, R14, R16 | 0603 | C21189 |
+| 1 | 0.1 uF | C17 | 0603 | C14663 |
+| 1 | 10 k | R1 | 0603 | C25804 |
+| 1 | 10 uF | C2 | 1206 | C13585 |
+| 3 | 100 nF | C3, C18, C19 | 0603 | C14663 |
+| 1 | 100 nF 16V | C4 | 1206 | C93194 |
+| 6 | 100nF 25V | C8, C9, C10, C11, C12, C15 | 0603 | C14663 |
+| 2 | 100uF 35V | C20, C21 | SMD-Can | C3339 |
+| 1 | 100uF 35V | C1 | SMD-Can | C128462 |
+| 8 | 10k | R3, R4, R5, R6, R9, R11, R13, R15 | 0603 | C25804 |
+| 1 | 10nF | C13 | 0603 | C1589 |
+| 1 | 1k | R2 | 0603 | C21190 |
+| 2 | 1uF | C14, C16 | 0603 | C1592 |
+| 2 | 22 | R7, R8 | 0402 | C25092 |
+| 1 | 22 uF | C5 | 1206 | C45783 |
+| 1 | 22uF | C6 | 1206 | C45783 |
+| 1 | 4.7uF | C7 | 0603 | C1705 |
+| 1 | 4.7uH | L1 | SMD-6045 | C78804 |
+| 1 | Fuse Holder | F1 | SMD | C108518 |
+| 1 | AP63203WU-7 | U1 | TSOT-23-6 | C780769 |
+| 1 | BZT52C15 | D1 | SOD-123 | C410857 |
+| 1 | IRFR5505 | Q1 | TO-252 | C26340 |
+| 1 | RED | D3 | 0603 | C2286 |
+| 1 | SMBJ15A | D2 | SMB | C83846 |
+| 1 | STM32G431RBT6 | U5 | LQFP-64 | C431633 |
+| 1 | TE_1734035-1 | J3 | SMD | C428483 |
+| 1 | TS-1187A-B-A-B | S1 | SMD-5.1x5.1 | C318884 |
+
+Hand-installed (not in the table): the two TMC2209 driver modules (U2, U3), the barrel jack (J1) and power-switch terminal (J2), pin headers JP1–JP11 / U4 / U6, and test points. Full list: [`BOM.csv`](https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/BOM.csv), [`partlist_fusion.txt`](https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/partlist_fusion.txt).
+</details>
+
+- **MCU:** STM32G431RBT6 on the internal 16 MHz oscillator, with 100 nF decoupling at each VDD pin plus 4.7 µF bulk, a reset button, and BOOT0 pulled down so it boots from flash. Its CORDIC unit and DWT cycle counter are both used by the motion code.
+- **Drivers:** two TMC2209 SilentStepStick modules in standalone STEP/DIR mode. MS1/MS2 tied to GND give 1/8 microstepping, and SPREAD to GND selects the quiet stealthChop mode. EN is shared and has a 10 kΩ pull-up, so the motors stay off during boot; pull-downs on STEP stop stray steps during reset. Each driver has a 100 µF bulk cap on its 12 V supply. The UART line is routed (PC4) but unused. Current is set with each module's Vref potentiometer: I_RMS ≈ 0.707·Vref, so Vref ≈ 0.69–0.71 V gives about 0.5 A RMS.
+- **Inputs:** limit switches, button and mode toggle use internal pull-ups (pressed = 0); potentiometers on ADC1.
+- **Power:** 12 V / 5 A adapter → 4 A slow-blow fuse (F1) → P-channel MOSFET for reverse-polarity protection (Q1) → a 15 V TVS diode to clamp spikes below the TMC2209's 29 V limit. An AP63203 buck converter makes 3.3 V for the logic. Worst-case load is about 2.4 A (two motors at about 14 W each). A rocker switch on the front panel cuts all power and serves as the emergency stop.
+
+### Board bring-up: problems we found and fixed
+
 ![Bench bring-up: PCB wired to the panel controls, a limit switch and the ST-Link](assets/img/bench_bringup.jpg)
 
 *Bench bring-up before the board went into the table: the PCB with both TMC2209 modules, wired to the front-panel controls, a limit switch and a Nucleo's ST-Link (flashing and UART).*
-<!-- TODO (optional): add a schematic screenshot as assets/img/schematic.png -->
-
-- **MCU:** STM32G431RBT6 on the internal 16 MHz oscillator. Its CORDIC unit and DWT cycle counter are both used by the motion code.
-- **Drivers:** two BTT TMC2209 modules in standalone STEP/DIR mode at 1/8 microstepping. Current is set with the Vref potentiometer: I_RMS ≈ 0.707·Vref for these modules, so Vref ≈ 0.69–0.71 V gives about 0.5 A RMS, under the motors' 0.9 A rating.
-- **Inputs:** limit switches, button and mode toggle use internal pull-ups (pressed = 0); potentiometers on ADC1.
-- **Power:** 12 V into a reverse-polarity protection FET and a 3V3 regulator; 12 V goes straight to the drivers' motor supply. A rocker switch on the front panel cuts all power and serves as the emergency stop.
-
-### Board bring-up: problems we found and fixed
 
 Bring-up followed a staged power-up (current-limited bench supply, then one subsystem at a time). Rev 1 needed four fixes:
 
 | Symptom | Root cause | Fix |
 |---|---|---|
 | 3V3–GND short at power-up | The on-board barrel jack (J1) footprint shorted the 3V3 and GND copper | Cut the J1 corner off the board; added a panel-mount jack and a rocker switch |
-| Drivers didn't respond | Two net names, "3.3V" and "3V3", created two separate nets, so the drivers' logic supply was unpowered | Jumper wires from 3V3 to the driver VDD pins |
+| Drivers didn't respond | Two net names, "3.3V" and "3V3" (both visible on the motor-driver sheet), created two separate nets, so the drivers' logic supply was unpowered | Jumper wires from 3V3 to the driver VDD pins |
 | Driver modules didn't line up with the footprint | Footprint orientation swapped | Mounted the modules rotated 180° in female headers |
 | Potentiometers saturated at about 2.3 V and gave coarse, clumped readings | **VDDA and VREF+ were never connected to 3V3** in the schematic; they floated at about 2.3 V through the chip | Bodge wire from 3V3 to the VDDA/VREF+ decoupling caps; the pots then read a smooth 0–4095 |
 
