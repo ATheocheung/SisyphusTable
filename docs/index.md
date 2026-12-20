@@ -9,8 +9,7 @@ title: Sisyphus Sand Table
 
 ➡️ **[Project repository (firmware, PCB and CAD files)](https://github.com/Atheocheung/SisyphusTable)**
 
-<!-- TODO: hero photo of the finished table with a drawn pattern -->
-![Finished table drawing a pattern](assets/img/table_top.jpg)
+![The finished table: sand tray on top, controls on the front panel](assets/img/table_front.jpg)
 
 ## Contents
 1. [What it does](#what-it-does)
@@ -30,12 +29,13 @@ title: Sisyphus Sand Table
 A magnet on a gantry hidden under the table drags a steel ball through a layer of sand, leaving a trail. The table has two modes, selected by a toggle switch on the front panel:
 
 - **Manual mode:** two knobs set the ball's X and Y position directly, so you can draw by hand.
-- **Pattern mode:** the table draws mathematical patterns (spiral, 5-petal rose, spirograph, 8-point star). A button cycles through them, and a knob sets the drawing speed. Turning the speed knob all the way down pauses the drawing.
+- **Pattern mode:** the table draws mathematical patterns (spiral, 5-petal rose, spirograph, 8-point star). A button cycles through them, and the right knob sets the drawing speed. When a pattern finishes, the table moves on to the next one.
 
 The table homes itself at power-up using two limit switches, so it always knows where the ball is.
 
-<!-- TODO: front panel photo, labeled (power rocker, mode toggle, pattern button, knobs) -->
 ![Front panel](assets/img/front_panel.jpg)
+
+*Front panel. Left knob: X position. Right knob: Y position in Manual mode, drawing speed in Pattern mode. Center: power rocker (also the emergency stop), Manual/Pattern toggle and pattern button.*
 
 ## System design
 
@@ -74,7 +74,7 @@ Each pattern is a radius as a function of angle, centered on the table (maximum 
 | Spirograph | sum of two rotating vectors: 0.62R at angle t, plus 0.37R at angle −1.4t | 1400 (5 turns) |
 | Star | r = R·(0.64 + 0.35·cos 8θ) | 800 |
 
-<!-- TODO: if you only demo 3 patterns, say which -->
+The button cycles spiral → rose → spirograph → star. An optional auto-erase (a tight 4.5 mm-pitch spiral before each pattern) is in the code but turned off with `Motion_SetAutoErase(false)`, because it takes about 10 minutes.
 
 ### 2. Hardware CORDIC: polar to Cartesian
 
@@ -112,7 +112,7 @@ for (uint32_t i = 0; i < n; i++) {
 }
 ```
 
-Step timing uses the Cortex-M4 **DWT cycle counter** for microsecond delays. The wait between ticks (`step_us`) is what the speed knob sets: 2500 µs (about 10 mm/s) to 800 µs (about 31 mm/s).
+Step timing uses the Cortex-M4 **DWT cycle counter** for microsecond delays. The wait between ticks (`step_us`) is what the speed knob sets in Pattern mode: 2500 µs (about 10 mm/s) to 800 µs (about 31 mm/s). Manual mode always uses 1000 µs (about 25 mm/s).
 
 **Blocking vs. non-blocking:** each 2 mm segment is stepped out in a blocking loop (about 80 ms at 25 mm/s), but the pattern generator itself is non-blocking. It only commits to one segment at a time, so the state machine checks the mode switch, button and speed knob between segments. An earlier version drew a whole spiral in one call and ignored every input for minutes.
 
@@ -123,10 +123,10 @@ Step timing uses the Cortex-M4 **DWT cycle counter** for microsecond delays. The
 | State | What it does |
 |---|---|
 | **INIT** | Calibrates the ADC, starts with the drivers disabled (EN high) |
-| **HOMING** | Moves clear of the switches, finds the X limit switch and backs off 3 mm, moves X clear again, then finds the Y switch and backs off. Sets the origin |
+| **HOMING** | Moves 20 mm along X so the carriage is off the switch, drives toward the Y limit switch until it clicks, backs off 3 mm, then does the same for X. Sets the origin. (In the code, the axis called X is the physical Y axis, and vice versa.) |
 | **READY** | Motors holding position; reads the mode toggle |
 | **MANUAL** | Knob position → target position. The carriage chases the target in ≤ 2 mm chunks with a 1 mm deadband, so it stays responsive and ignores ADC noise |
-| **PATTERN** | One pattern segment per loop pass. Button = next pattern; speed knob = step interval; knob at minimum = paused |
+| **PATTERN** | One pattern segment per loop pass. Button = next pattern; right knob = step interval (speed); a finished pattern moves on to the next |
 | **FAULT** | Motors disabled. Entered if homing fails or a limit switch is hit while drawing. Exit by power-cycling |
 
 The FSM is a `switch` statement in the main loop. Because every state does a small amount of work and returns, inputs are checked continuously:
@@ -136,8 +136,7 @@ case ST_PATTERN:
     if (!pattern_selected()) { set_state(ST_READY); break; }
     if (button_pressed())   { current_pat = next_pattern(current_pat);
                               Motion_PatternStart(current_pat); }
-    speed_us = pattern_speed_us();
-    if (speed_us == 0) { HAL_Delay(20); break; }          /* paused */
+    speed_us = pattern_speed_us();                       /* right knob -> 2500..800 us */
     mst = Motion_PatternStep(speed_us, &done);
     if (done) { current_pat = next_pattern(current_pat);
                 Motion_PatternStart(current_pat); }
@@ -148,8 +147,10 @@ The pattern button is debounced in software (50 ms) by polling, and the potentio
 
 ## Electronics and PCB
 
-<!-- TODO: PCB photo (populated, with the bodge wires visible) and a schematic/layout screenshot -->
-![Populated PCB](assets/img/pcb.jpg)
+![Bench bring-up: PCB wired to the panel controls, a limit switch and the ST-Link](assets/img/bench_bringup.jpg)
+
+*Bench bring-up before the board went into the table: the PCB with both TMC2209 modules, wired to the front-panel controls, a limit switch and a Nucleo's ST-Link (flashing and UART).*
+<!-- TODO (optional): add a schematic screenshot as assets/img/schematic.png -->
 
 - **MCU:** STM32G431RBT6 on the internal 16 MHz oscillator. Its CORDIC unit and DWT cycle counter are both used by the motion code.
 - **Drivers:** two BTT TMC2209 modules in standalone STEP/DIR mode at 1/8 microstepping. Current is set with the Vref potentiometer: I_RMS ≈ 0.707·Vref for these modules, so Vref ≈ 0.69–0.71 V gives about 0.5 A RMS, under the motors' 0.9 A rating.
@@ -162,17 +163,36 @@ Bring-up followed a staged power-up (current-limited bench supply, then one subs
 
 | Symptom | Root cause | Fix |
 |---|---|---|
-| 3V3–GND short at power-up | The on-board barrel jack (J1) footprint shorted the 3V3 and GND copper | Removed J1; added a panel-mount jack and a rocker switch |
+| 3V3–GND short at power-up | The on-board barrel jack (J1) footprint shorted the 3V3 and GND copper | Cut the J1 corner off the board; added a panel-mount jack and a rocker switch |
 | Drivers didn't respond | Two net names, "3.3V" and "3V3", created two separate nets, so the drivers' logic supply was unpowered | Jumper wires from 3V3 to the driver VDD pins |
 | Driver modules didn't line up with the footprint | Footprint orientation swapped | Mounted the modules rotated 180° in female headers |
 | Potentiometers saturated at about 2.3 V and gave coarse, clumped readings | **VDDA and VREF+ were never connected to 3V3** in the schematic; they floated at about 2.3 V through the chip | Bodge wire from 3V3 to the VDDA/VREF+ decoupling caps; the pots then read a smooth 0–4095 |
+
+<table><tr>
+<td width="33%"><img src="assets/img/barrel_jack_cut.jpg" alt="Barrel jack corner cut off"><br><em>J1 corner cut off the board.</em></td>
+<td width="33%"><img src="assets/img/net_jumpers.jpg" alt="Jumper wires on the back of the board"><br><em>Jumpers joining the "3.3V" and "3V3" nets.</em></td>
+<td width="33%"><img src="assets/img/vdda_bodge.jpg" alt="VDDA bodge wire at C13 and C16"><br><em>Bodge wire at C13/C16, the VDDA/VREF+ decoupling caps.</em></td>
+</tr></table>
 
 The VDDA/VREF+ problem is a good example of debugging from the symptom: the ADC reached full scale at 2.29 V instead of 3.3 V, which pointed to the ADC reference, and the schematic confirmed that pins 28 and 29 only connected to their decoupling capacitors.
 
 ## Mechanical design
 
-<!-- TODO: CAD screenshot of the gantry assembly -->
-![Gantry CAD](assets/img/gantry_cad.png)
+![Top removed: CoreXY gantry and electronics bay](assets/img/gantry_top_off.jpg)
+
+*Top removed. Two motors in the back corners drive the crossing belts; the center X carriage carries the magnet. The PCB and wiring sit behind the front panel.*
+
+![Side view: the gantry runs in the gap under the sand tray](assets/img/table_side.jpg)
+
+*Side view. The gantry runs in the gap between the base and the sand tray, so only the magnet's pull reaches the ball.*
+
+![Three-quarter view showing the gantry under the tray](assets/img/table_34.jpg)
+
+![The original X carriage at the corner, where the belt bound](assets/img/belt_binding.jpg)
+
+*The original X carriage at the motor-mount corner (with the limit switch). The belt here didn't sit at one height, so it bound as the carriage neared the side; we redesigned the X carriage to fix it.*
+<!-- TODO: check the belt-binding caption matches what the photo shows -->
+<!-- TODO (optional): add a Fusion assembly screenshot as assets/img/gantry_cad.png -->
 
 - **Frame:** plywood base, 8 mm steel rods, 3D-printed motor mounts, corner idler mounts, Y carriages and X carriage (printed on a Bambu Lab P1S).
 - **Belt heights:** in CoreXY, each belt must stay at one height along its whole path (motor pulley → corner idler → Y carriage idler → X carriage clamp). Ours run at **45 mm** and **57 mm** above the base. The first X carriage clamped the belts at the wrong height, so the belt twisted and bound when the carriage neared a side. We redesigned the X carriage to put both clamps on the belt lines.
@@ -193,26 +213,28 @@ The VDDA/VREF+ problem is a good example of debugging from the symptom: the ADC 
 | Potentiometers | 0–4095 over the full turn | 0–4095 after the VDDA/VREF+ fix (saturated at 2.29 V before) |
 | Homing | stops at each switch, backs off, origin set | repeatable from power-up |
 | Manual mode | ball follows the knobs inside the soft limits | verified |
-| Pattern mode | spiral, rose, spirograph, star; switch, button and speed knob respond between segments | verified in sand |
-| Fault | limit switch pressed while drawing → motors off | verified |
+| Pattern mode | spiral, rose, spirograph, star; switch, button and speed knob respond between segments | all four patterns shown in the demo (not every one run to completion) |
+| Fault | homing fails → FAULT, motors off | seen during bring-up, when the limit switch wires were swapped |
 
-<!-- TODO: add a scope screenshot of STEP pulses and a photo of a finished pattern -->
+![Top view after a run](assets/img/table_top.jpg)
+
+*Top view after a run. The ball's trail is visible in the sand.*
+<!-- TODO: name the pattern shown, if you know it. Optional: add a scope screenshot of STEP pulses -->
 
 ## Demonstration videos
 
-<!-- TODO: upload short clips (MP4 under ~50 MB) to docs/assets/video/, or use unlisted YouTube links -->
+<!-- Keep each MP4 under ~50 MB (GitHub rejects files over 100 MB) -->
 
-**1. Power-up and homing.** Watch the carriage find each limit switch, back off, and stop at the origin.
+**1. Manual mode (top removed).** With the top off you can see the CoreXY gantry follow the two knobs: both motors turn together for one axis and opposite for the other.
 
-<video src="assets/video/homing.mp4" controls width="640"></video>
+<video src="assets/video/manual.mp4" controls width="360"></video>
 
-**2. Manual mode.** The ball follows the two knobs.
-
-<video src="assets/video/manual.mp4" controls width="640"></video>
-
-**3. Pattern mode.** A full pattern; the button switches patterns and the knob changes speed.
+**2. Pattern mode.** The table draws a pattern in the sand on its own.
 
 <video src="assets/video/pattern.mp4" controls width="640"></video>
+
+**What worked:** homing, manual position control, pattern drawing and pattern switching. **What didn't:** see the limitations below. Homing was shown during the live demo; it isn't in a separate clip.
+<!-- TODO: confirm the 'What worked' list matches the demo. If a clip shows homing at the start, say so here -->
 
 ## Limitations and what we'd do differently
 
@@ -220,11 +242,12 @@ The VDDA/VREF+ problem is a good example of debugging from the symptom: the ADC 
 - **No acceleration ramps.** The motors start and stop at full speed, so the top speed is capped (about 31 mm/s) to avoid skipped steps.
 - **Open loop.** There are no encoders; skipped steps go unnoticed until the next homing.
 - **Blocking segments.** The CPU is busy while each 2 mm segment is stepped out. Inputs are only checked between segments (about every 80 ms).
-- **Auto-erase is slow.** A tight erase spiral before each pattern takes about 10 minutes, so it's off by default.
-- **Board rev 1 rework** (bodge wires and a bypassed on-board fuse) would not be acceptable in a product.
+- **No pause.** Turning the speed knob down only slows the table; there is no pause. Changing patterns means pressing the button or flipping to Manual.
+- **Auto-erase is slow.** A tight erase spiral before each pattern takes about 10 minutes, so it's turned off.
+- **Board rev 1 rework** (bodge wires, a cut-off corner) would not be acceptable in a product, and the on-board fuse F1 is bypassed with no inline fuse in its place.
 
 **20/20 hindsight:**
-- **PCB rev 2:** one consistent 3V3 net name, VDDA and VREF+ tied to 3V3 (through a ferrite bead), a corrected driver footprint, a fixed barrel-jack footprint, and an ERC pass that flags unconnected power pins.
+- **PCB rev 2:** an inline or on-board fuse on the 12 V input, one consistent 3V3 net name, VDDA and VREF+ tied to 3V3 (through a ferrite bead), a corrected driver footprint, a fixed barrel-jack footprint, and an ERC pass that flags unconnected power pins.
 - **Timer-driven stepping** with trapezoidal acceleration, so the CPU is free during moves and the table can run faster.
 - **Measure belt heights in CAD first.** Every belt segment has to be level, and checking that in the assembly would have saved a carriage redesign.
 - **Use the limit-switch EXTI interrupts** (already configured) instead of polling, and add a homing timeout.

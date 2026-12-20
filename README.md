@@ -57,10 +57,11 @@ Team: Aiden Theocheung, Ellie Hintzman, Parthiv Keshav
 5. Optional: view status over UART: `screen /dev/tty.usbmodemXXXX 115200` (exit with Ctrl-A, K, Y).
 
 ### Startup and operation
-1. Turn on the rocker switch. The table **homes** (finds the X then Y limit switch, backs off 3 mm, sets the origin).
+1. Turn on the rocker switch. The table **homes** (moves 20 mm off the switch, finds the Y limit switch and backs off 3 mm, then does the same for X, and sets the origin).
 2. **Mode toggle** selects **Manual** (knobs set the ball position) or **Pattern** (draws patterns).
-3. In Pattern mode: **button** = next pattern, **right knob** = speed (fully down = pause).
-4. A limit-switch hit while drawing → **FAULT** (motors off). Recover by power-cycling with the rocker switch.
+3. Manual mode: **left knob** = X position, **right knob** = Y position.
+4. Pattern mode: **button** = next pattern, **right knob** = speed (2500–800 µs per step). A finished pattern moves on to the next.
+5. A limit-switch hit while drawing → **FAULT** (motors off). Recover by power-cycling with the rocker switch.
 
 ### Key configuration (`Core/Inc/motion.h`)
 `STEPS_PER_MM` (40), `TRAVEL_X_MM` / `TRAVEL_Y_MM` (300), `EDGE_MARGIN_MM` (5), `DRAW_STEP_US` / `HOME_STEP_US` (step timing), `SWAP_XY` / `INVERT_X` / `INVERT_Y` (direction calibration).
@@ -71,9 +72,9 @@ Team: Aiden Theocheung, Ellie Hintzman, Parthiv Keshav
 |---|---|
 | "3.3V" and "3V3" were separate nets → driver logic supply unpowered | Jumper wires from 3V3 to both driver VDD pins |
 | TMC2209 footprint orientation swapped | Modules mounted rotated 180° in female headers |
-| On-board barrel jack J1 shorted 3V3 to GND | J1 removed; panel-mount jack + rocker switch wired to J2 |
-| VDDA (pin 29) and VREF+ (pin 28) not connected to 3V3 | Bodge wire from 3V3 to the VDDA/VREF+ decoupling caps (C13–C16) |
-| F1 fuse bypassed by the external power path | <!-- TODO: say whether you added an inline fuse --> |
+| On-board barrel jack J1 shorted 3V3 to GND | J1 corner cut off the board; panel-mount jack + rocker switch wired to J2 |
+| VDDA (pin 29) and VREF+ (pin 28) not connected to 3V3 | Bodge wire from 3V3 to the VDDA/VREF+ decoupling caps (C13 and C16) |
+| F1 fuse bypassed by the external power path | **Not fixed:** no inline fuse yet. Planned for rev 2 |
 
 ## Course documents
 Lab 9 (firmware architecture and driver planning) and Lab 10 (first power-on and integration) results are summarized on the [portfolio page](https://atheocheung.github.io/SisyphusTable/).
