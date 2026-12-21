@@ -1,0 +1,56 @@
+---
+---
+
+/* Keep the Open Sans font from the earlier (Cayman) theme */
+@import url("https://fonts.googleapis.com/css?family=Open+Sans:400,600,700&display=swap");
+
+@import "{{ site.theme }}";
+
+/* ---------- Colors: white, black, blue ---------- */
+$blue:  #1a5fb4;
+$black: #111111;
+$gray:  #5a5a5a;
+$line:  #e3e6ea;
+
+body {
+  background: #ffffff;
+  color: $black;
+  font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 { color: $black; font-weight: 700; }
+h2 { border-bottom: 2px solid $blue; padding-bottom: 4px; margin-top: 2em; }
+h4 { color: $blue; margin-bottom: 0.4em; }
+
+a, a:visited { color: $blue; }
+a:hover { color: darken($blue, 12%); }
+
+header h1, header h1 a { color: $black; }
+header p { color: $gray; }
+
+/* code */
+code, pre { background: #f4f6f9; color: $black; border: 1px solid $line; }
+pre code { border: 0; }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; }
+th { background: $black; color: #fff; }
+th, td { border: 1px solid $line; padding: 6px 10px; text-align: left; vertical-align: top; }
+tr:nth-child(even) td { background: #f7f9fc; }
+
+/* side-by-side image tables: no stripes, no borders */
+td img { display: block; }
+table.gallery td { background: none !important; border: 0; }
+
+img, video { max-width: 100%; height: auto; }
+
+hr { border: 0; border-top: 1px solid $line; }
+
+/* ---------- Wider layout (Minimal's default content column is narrow) ---------- */
+@media (min-width: 961px) {
+  .wrapper { width: 1180px; }
+  header   { width: 260px; }
+  section  { width: 860px; }
+}

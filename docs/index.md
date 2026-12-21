@@ -167,7 +167,7 @@ Board layout (red = top copper, blue = bottom). Power enters at the top left (J1
 
 Schematics (three sheets, one per team member; click to open the PDF):
 
-<table><tr>
+<table class="gallery"><tr>
 <td width="33%"><a href="https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/schematic_mcu.pdf"><img src="assets/img/sch_mcu.png" alt="MCU schematic"></a><br>1. STM32G431 MCU (Ellie)</td>
 <td width="33%"><a href="https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/schematic_power.pdf"><img src="assets/img/sch_power.png" alt="Power schematic"></a><br>2. Power supply (Aiden)</td>
 <td width="33%"><a href="https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/schematic_motor_drivers.pdf"><img src="assets/img/sch_drivers.png" alt="Motor driver schematic"></a><br>3. Motor drivers (Parthiv)</td>
@@ -195,7 +195,7 @@ Bring-up followed a staged power-up (current-limited bench supply, then one subs
 | Driver modules didn't line up with the footprint | Footprint orientation swapped | Mounted the modules rotated 180° in female headers |
 | Potentiometers saturated at about 2.3 V and gave coarse, clumped readings | VDDA and VREF+ were never connected to 3V3 in the schematic; they floated at about 2.3 V through the chip | Bodge wire from 3V3 to the VDDA/VREF+ decoupling caps; the pots then read a smooth 0–4095 |
 
-<table><tr>
+<table class="gallery"><tr>
 <td width="33%"><img src="assets/img/barrel_jack_cut.jpg" alt="Barrel jack corner cut off"><br>J1 corner cut off the board.</td>
 <td width="33%"><img src="assets/img/net_jumpers.jpg" alt="Jumper wires on the back of the board"><br>Jumpers joining the "3.3V" and "3V3" nets.</td>
 <td width="33%"><img src="assets/img/vdda_bodge.jpg" alt="VDDA bodge wire at C13 and C16"><br>Bodge wire at C13/C16, the VDDA/VREF+ decoupling caps.</td>
@@ -219,7 +219,7 @@ The original X carriage at the motor-mount corner (with the limit switch). The b
 <!-- TODO: check the belt-binding caption matches what the photo shows -->
 Full CAD assembly (Fusion; files in [`hardware/cad/`](https://github.com/Atheocheung/SisyphusTable/tree/main/hardware/cad)):
 
-<table><tr>
+<table class="gallery"><tr>
 <td width="50%"><img src="assets/img/cad_closed.jpg" alt="CAD assembly, closed"><br>Closed: sand tray and rails on top, controls on the front panel.</td>
 <td width="50%"><img src="assets/img/cad_open.jpg" alt="CAD assembly, top removed"><br>Top removed: motors in two corners, idlers in the other two, the X carriage on its rods, and the PCB on its holder behind the front panel.</td>
 </tr></table>
