@@ -1,6 +1,6 @@
 # Sisyphus Sand Table: ME 5305 Term Project (Mecha 03)
 
-### ➡️ [**Project portfolio page (GitHub Pages)**](https://atheocheung.github.io/SisyphusTable/)
+**Project page (ME 5305 portfolio):** https://atheocheung.github.io/SisyphusTable/
 
 A kinetic sand table: a magnet on a CoreXY gantry under the table drags a steel ball through sand to draw patterns. A custom STM32G431 PCB drives two NEMA17 steppers through TMC2209 drivers. The table has two modes: **Manual** (two knobs set the ball's position) and **Pattern** (CORDIC-generated spiral, rose, spirograph and star patterns, with a speed knob).
 
@@ -72,7 +72,7 @@ Team: Aiden Theocheung, Ellie Hintzman, Parthiv Keshav
 |---|---|
 | "3.3V" and "3V3" were separate nets → driver logic supply unpowered | Jumper wires from 3V3 to both driver VDD pins |
 | TMC2209 footprint orientation swapped | Modules mounted rotated 180° in female headers |
-| On-board barrel jack J1 shorted 3V3 to GND | J1 corner cut off the board; panel-mount jack + rocker switch wired to J2 |
+| J1 barrel-jack footprint had a round drill for an oval pin; the slot cut into the ground plane and shorted 3V3 to GND inside the board | J1 corner cut off the board; panel-mount jack + rocker switch wired to J2 |
 | VDDA (pin 29) and VREF+ (pin 28) not connected to 3V3 | Bodge wire from 3V3 to the VDDA/VREF+ decoupling caps (C13 and C16) |
 | F1 fuse bypassed by the external power path | **Not fixed:** no inline fuse yet. Planned for rev 2 |
 
