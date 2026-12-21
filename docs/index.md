@@ -18,9 +18,10 @@ title: Sisyphus Sand Table
 4. [Firmware: the state machine](#firmware-the-state-machine)
 5. [Electronics and PCB](#electronics-and-pcb)
 6. [Mechanical design](#mechanical-design)
-7. [Validation and evidence](#validation-and-evidence)
-8. [Demonstration videos](#demonstration-videos)
-9. [Limitations and what we'd do differently](#limitations-and-what-wed-do-differently)
+7. [Bill of materials](#bill-of-materials)
+8. [Validation and evidence](#validation-and-evidence)
+9. [Demonstration videos](#demonstration-videos)
+10. [Limitations and what we'd do differently](#limitations-and-what-wed-do-differently)
 
 ---
 
@@ -165,42 +166,6 @@ The pattern button is debounced in software (50 ms) by polling, and the potentio
 
 **Board:** 4-layer, 100 × 80 mm, 1.2 mm thick. Fab files (Gerbers, drill, BOM, pick-and-place) are in [`hardware/pcb/`](https://github.com/Atheocheung/SisyphusTable/tree/main/hardware/pcb).
 
-<details markdown="1">
-<summary><strong>PCB bill of materials</strong> (47 board-assembled parts, click to expand)</summary>
-
-| Qty | Value | Designator | Footprint | LCSC Part # |
-|---|---|---|---|---|
-| 4 | 0 | R10, R12, R14, R16 | 0603 | C21189 |
-| 1 | 0.1 uF | C17 | 0603 | C14663 |
-| 1 | 10 k | R1 | 0603 | C25804 |
-| 1 | 10 uF | C2 | 1206 | C13585 |
-| 3 | 100 nF | C3, C18, C19 | 0603 | C14663 |
-| 1 | 100 nF 16V | C4 | 1206 | C93194 |
-| 6 | 100nF 25V | C8, C9, C10, C11, C12, C15 | 0603 | C14663 |
-| 2 | 100uF 35V | C20, C21 | SMD-Can | C3339 |
-| 1 | 100uF 35V | C1 | SMD-Can | C128462 |
-| 8 | 10k | R3, R4, R5, R6, R9, R11, R13, R15 | 0603 | C25804 |
-| 1 | 10nF | C13 | 0603 | C1589 |
-| 1 | 1k | R2 | 0603 | C21190 |
-| 2 | 1uF | C14, C16 | 0603 | C1592 |
-| 2 | 22 | R7, R8 | 0402 | C25092 |
-| 1 | 22 uF | C5 | 1206 | C45783 |
-| 1 | 22uF | C6 | 1206 | C45783 |
-| 1 | 4.7uF | C7 | 0603 | C1705 |
-| 1 | 4.7uH | L1 | SMD-6045 | C78804 |
-| 1 | Fuse Holder | F1 | SMD | C108518 |
-| 1 | AP63203WU-7 | U1 | TSOT-23-6 | C780769 |
-| 1 | BZT52C15 | D1 | SOD-123 | C410857 |
-| 1 | IRFR5505 | Q1 | TO-252 | C26340 |
-| 1 | RED | D3 | 0603 | C2286 |
-| 1 | SMBJ15A | D2 | SMB | C83846 |
-| 1 | STM32G431RBT6 | U5 | LQFP-64 | C431633 |
-| 1 | TE_1734035-1 | J3 | SMD | C428483 |
-| 1 | TS-1187A-B-A-B | S1 | SMD-5.1x5.1 | C318884 |
-
-Hand-installed (not in the table): the two TMC2209 driver modules (U2, U3), the barrel jack (J1) and power-switch terminal (J2), pin headers JP1–JP11 / U4 / U6, and test points. Full list: [`BOM.csv`](https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/BOM.csv), [`partlist_fusion.txt`](https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/partlist_fusion.txt).
-</details>
-
 - **MCU:** STM32G431RBT6 on the internal 16 MHz oscillator, with 100 nF decoupling at each VDD pin plus 4.7 µF bulk, a reset button, and BOOT0 pulled down so it boots from flash. Its CORDIC unit and DWT cycle counter are both used by the motion code.
 - **Drivers:** two TMC2209 SilentStepStick modules in standalone STEP/DIR mode. MS1/MS2 tied to GND give 1/8 microstepping, and SPREAD to GND selects the quiet stealthChop mode. EN is shared and has a 10 kΩ pull-up, so the motors stay off during boot; pull-downs on STEP stop stray steps during reset. Each driver has a 100 µF bulk cap on its 12 V supply. The UART line is routed (PC4) but unused. Current is set with each module's Vref potentiometer: I_RMS ≈ 0.707·Vref, so Vref ≈ 0.69–0.71 V gives about 0.5 A RMS.
 - **Inputs:** limit switches, button and mode toggle use internal pull-ups (pressed = 0); potentiometers on ADC1.
@@ -245,12 +210,98 @@ The VDDA/VREF+ problem is a good example of debugging from the symptom: the ADC 
 
 *The original X carriage at the motor-mount corner (with the limit switch). The belt here didn't sit at one height, so it bound as the carriage neared the side; we redesigned the X carriage to fix it.*
 <!-- TODO: check the belt-binding caption matches what the photo shows -->
-<!-- TODO (optional): add a Fusion assembly screenshot as assets/img/gantry_cad.png -->
+**Full CAD assembly** (Fusion; files in [`hardware/cad/`](https://github.com/Atheocheung/SisyphusTable/tree/main/hardware/cad)):
 
-- **Frame:** plywood base, 8 mm steel rods, 3D-printed motor mounts, corner idler mounts, Y carriages and X carriage (printed on a Bambu Lab P1S).
+<table><tr>
+<td width="50%"><img src="assets/img/cad_closed.jpg" alt="CAD assembly, closed"><br><em>Closed: sand tray and rails on top, controls on the front panel.</em></td>
+<td width="50%"><img src="assets/img/cad_open.jpg" alt="CAD assembly, top removed"><br><em>Top removed: motors in two corners, idlers in the other two, the X carriage on its rods, and the PCB on its holder behind the front panel.</em></td>
+</tr></table>
+
+<video src="assets/video/cad_assembly.mp4" controls muted loop width="640"></video>
+
+- **Frame:** 1/2 in plywood base and 1/4 in plywood top (painted), 8 mm steel rods, 3D-printed motor mounts, corner idler mounts, Y carriages and X carriage (printed on a Bambu Lab P1S).
 - **Belt heights:** in CoreXY, each belt must stay at one height along its whole path (motor pulley → corner idler → Y carriage idler → X carriage clamp). Ours run at **45 mm** and **57 mm** above the base. The first X carriage clamped the belts at the wrong height, so the belt twisted and bound when the carriage neared a side. We redesigned the X carriage to put both clamps on the belt lines.
 - **Squaring:** slotted mounts let us square the gantry before fixing it (rod spacing equal at both ends, diagonals equal).
 - **Top:** a 430 × 430 mm sand area bounded by 3D-printed rails with a right-triangle cross-section (vertical face toward the sand). They're split into four identical L-shaped pieces that fit the printer bed.
+
+## Bill of materials
+
+Prices are what we recorded while sourcing parts (Lab 4, Oct–Dec 2026). "—" means we didn't record a price. Parts from the lab's stock show $0.
+
+<!-- TODO (optional): fill in quantities and prices marked — if you know them -->
+
+### Off-board electronics and controls
+
+| Qty | Part | Role | Unit price |
+|---|---|---|---|
+| 2 | ANET 42SHDC3025-24B NEMA 17 stepper motor | Motors A and B (CoreXY) | $0 (lab stock) |
+| 2 | TMC2209 SilentStepStick module | Stepper drivers, plugged into the PCB | $22.99 per 4-pack |
+| 2 | 3310Y-001-103L 10 kΩ potentiometer | X / Y position knobs; right knob also sets speed | $4.01 |
+| 2 | D2F-01L3 limit switch | X and Y homing | $3.81 |
+| 1 | RP3502ABLK momentary button | Next pattern | $2.33 |
+| 1 | ANT11SF1CQE toggle switch | Manual / Pattern mode | $2.36 |
+| 1 | ST-Link (on a Nucleo board) | Programming and UART debug | $0 (class) |
+
+### Power
+
+| Qty | Part | Role | Unit price |
+|---|---|---|---|
+| 1 | CUI SDI65-12-UD 12 V / 5 A adapter | Main supply | $0 (recorded) |
+| 1 | PJ-002AH barrel jack (panel-mounted) | 12 V input | $0.71 |
+| 1 | Panel rocker switch, > 5 A at 12 V DC | Power / emergency stop | $3.29 |
+| 1 | Littelfuse 0452004 4 A fuse (bought 3) | F1 (bypassed in rev 1) | $3.26 |
+| — | 18–22 AWG wire, 4.8 mm spade crimps | Wiring | $14.04 (wire), $0.33 (crimp) |
+
+### Mechanical
+
+| Qty | Part | Role | Unit price |
+|---|---|---|---|
+| 1 | 1/2 in (15/32 in) × 24 × 24 in plywood panel | Base | $13.87 |
+| 1 | 1/4 in plywood panel | Top (under the sand tray) | — |
+| 1 can | Rust-Oleum spray paint | Finish on the wood | — |
+| — | 8 mm steel rods, drylin SC8UU linear bearings | Gantry guides | — |
+| — | 8×22×7 mm (skate) ball bearings | Idler pulleys | — |
+| — | GT2 belt, 20-tooth pulleys, tensioner kit | CoreXY belts | — |
+| — | Magnets, steel ball, sand | Drawing | — |
+| ~2–2.5 rolls | 3D-printer filament (Bambu Lab P1S) | All printed parts | ~$50 total (estimate) |
+
+### PCB (board-assembled parts)
+
+<details markdown="1">
+<summary><strong>PCB bill of materials</strong> (47 board-assembled parts, click to expand)</summary>
+
+| Qty | Value | Designator | Footprint | LCSC Part # |
+|---|---|---|---|---|
+| 4 | 0 | R10, R12, R14, R16 | 0603 | C21189 |
+| 1 | 0.1 uF | C17 | 0603 | C14663 |
+| 1 | 10 k | R1 | 0603 | C25804 |
+| 1 | 10 uF | C2 | 1206 | C13585 |
+| 3 | 100 nF | C3, C18, C19 | 0603 | C14663 |
+| 1 | 100 nF 16V | C4 | 1206 | C93194 |
+| 6 | 100nF 25V | C8, C9, C10, C11, C12, C15 | 0603 | C14663 |
+| 2 | 100uF 35V | C20, C21 | SMD-Can | C3339 |
+| 1 | 100uF 35V | C1 | SMD-Can | C128462 |
+| 8 | 10k | R3, R4, R5, R6, R9, R11, R13, R15 | 0603 | C25804 |
+| 1 | 10nF | C13 | 0603 | C1589 |
+| 1 | 1k | R2 | 0603 | C21190 |
+| 2 | 1uF | C14, C16 | 0603 | C1592 |
+| 2 | 22 | R7, R8 | 0402 | C25092 |
+| 1 | 22 uF | C5 | 1206 | C45783 |
+| 1 | 22uF | C6 | 1206 | C45783 |
+| 1 | 4.7uF | C7 | 0603 | C1705 |
+| 1 | 4.7uH | L1 | SMD-6045 | C78804 |
+| 1 | Fuse Holder | F1 | SMD | C108518 |
+| 1 | AP63203WU-7 | U1 | TSOT-23-6 | C780769 |
+| 1 | BZT52C15 | D1 | SOD-123 | C410857 |
+| 1 | IRFR5505 | Q1 | TO-252 | C26340 |
+| 1 | RED | D3 | 0603 | C2286 |
+| 1 | SMBJ15A | D2 | SMB | C83846 |
+| 1 | STM32G431RBT6 | U5 | LQFP-64 | C431633 |
+| 1 | TE_1734035-1 | J3 | SMD | C428483 |
+| 1 | TS-1187A-B-A-B | S1 | SMD-5.1x5.1 | C318884 |
+
+Hand-installed (not in the table): the two TMC2209 driver modules (U2, U3), the barrel jack (J1) and power-switch terminal (J2), pin headers JP1–JP11 / U4 / U6, and test points. Full list: [`BOM.csv`](https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/BOM.csv), [`partlist_fusion.txt`](https://github.com/Atheocheung/SisyphusTable/blob/main/hardware/pcb/partlist_fusion.txt).
+</details>
 
 ## Validation and evidence
 
